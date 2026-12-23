@@ -3,7 +3,7 @@
 use crate::app::{App, CATALOGO, DEPOSITI, blocca};
 use crate::archivio::{self, Riga, adesso};
 use crate::fonti::Fonte;
-use crate::{argomenti, lettore, parlato, rete, salvati};
+use crate::{argomenti, lettore, novita, parlato, rete, salvati};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::io::Read;
@@ -48,6 +48,7 @@ fn invia_file(r: Request, stato: u16, tipo: &str, corpo: Vec<u8>, nome: Option<&
         .with_header(testata("Cache-Control", "no-store"))
         .with_header(testata("X-Content-Type-Options", "nosniff"))
         .with_header(testata("Referrer-Policy", "strict-origin-when-cross-origin"))
+        .with_header(testata("Cross-Origin-Resource-Policy", "same-origin"))
         .with_header(testata(
             "Content-Security-Policy",
             "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; \
@@ -70,6 +71,11 @@ fn gestisci(app: &Arc<App>, mut r: Request, porta: u16) {
     }
     let url = r.url().to_owned();
     let (percorso, query) = url.split_once('?').unwrap_or((&url, ""));
+    // I browser dichiarano da dove parte la richiesta: i dati si danno solo alle pagine del programma.
+    let da_altri = valore("Sec-Fetch-Site").is_some_and(|s| s != "same-origin" && s != "none");
+    if da_altri && percorso != "/" {
+        return invia(r, 403, "text/plain; charset=utf-8", b"Accesso non consentito".to_vec());
+    }
     let esito = match r.method() {
         Method::Get => match percorso {
             "/" => return invia(r, 200, "text/html; charset=utf-8", PAGINA.into()),
@@ -108,6 +114,10 @@ fn gestisci(app: &Arc<App>, mut r: Request, porta: u16) {
                 }
                 if testo.is_empty() { Ok(Value::Null) } else { serde_json::from_str(&testo).map_err(|e| e.to_string()) }
             }) {
+                Ok(_) if percorso == PROGRAMMA_NUOVO => novita::installa(app, porta).map(|()| {
+                    esci_fra_poco();
+                    json!({})
+                }),
                 Ok(_) if percorso == IMPORTA => salvati::importa(&mut blocca(&app.db), &testo).map(|e| json!(e)),
                 Ok(v) => comanda(app, percorso, &v),
                 Err(e) => Err(e),
@@ -122,6 +132,15 @@ fn gestisci(app: &Arc<App>, mut r: Request, porta: u16) {
     invia(r, stato, "application/json; charset=utf-8", corpo.to_string().into_bytes());
 }
 
+/// Il tempo di mandare la risposta alla pagina.
+fn esci_fra_poco() {
+    std::thread::spawn(|| {
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        std::process::exit(0);
+    });
+}
+
+const PROGRAMMA_NUOVO: &str = "/api/programma/aggiorna";
 const IMPORTA: &str = "/api/salvati/importa";
 const TRASCRIZIONE: &str = "/api/salvati/trascrizione";
 
@@ -145,6 +164,7 @@ fn stato(app: &App) -> Value {
         "in_corso": in_corso, "fatte": fatte, "totali": totali,
         "ultimo": app.ultimo_aggiornamento(),
         "versione": env!("CARGO_PKG_VERSION"),
+        "nuova": *blocca(&app.nuova),
         "finestra": app.con_finestra.load(std::sync::atomic::Ordering::SeqCst),
         "argomenti": argomenti::elenco().iter().map(|a| json!({ "id": a.id, "nome": a.nome })).collect::<Vec<_>>(),
     })
@@ -322,12 +342,7 @@ fn comanda(app: &Arc<App>, percorso: &str, v: &Value) -> Result<Value, String> {
                 f();
             }
         }
-        "/api/chiudi" => {
-            std::thread::spawn(|| {
-                std::thread::sleep(std::time::Duration::from_millis(300));
-                std::process::exit(0);
-            });
-        }
+        "/api/chiudi" => esci_fra_poco(),
         _ => return Err("Comando sconosciuto".into()),
     }
     Ok(json!({}))
@@ -369,7 +384,8 @@ fn riconosci(app: &App, indirizzo: &str) -> Result<Fonte, String> {
         let nome = lettore::intestazione(&feed.corpo).map(|(t, _)| t).filter(|t| !t.is_empty()).unwrap_or_else(|| id.clone());
         return Ok(fonte(nome, "youtube", id));
     }
-    let r = rete::scarica(&app.agente, u.as_str(), None, None)?;
+    let agente = app.agente_per(u.as_str());
+    let r = rete::scarica(agente, u.as_str(), None, None)?;
     let nome_sito = u.host_str().unwrap_or("Fonte").trim_start_matches("www.").to_owned();
     let con_nome = |t: String| if t.is_empty() { nome_sito.clone() } else { t };
     if let Some((titolo, _)) = lettore::intestazione(&r.corpo) {
@@ -378,15 +394,13 @@ fn riconosci(app: &App, indirizzo: &str) -> Result<Fonte, String> {
     let html = String::from_utf8_lossy(&r.corpo);
     let link = regex::Regex::new(r"(?is)<link\b[^>]*>").unwrap();
     let attributo = regex::Regex::new(r#"(?is)\bhref\s*=\s*["']([^"']+)["']"#).unwrap();
-    for l in link.find_iter(&html).map(|m| m.as_str()) {
-        if !(l.contains("application/rss+xml") || l.contains("application/atom+xml")) {
-            continue;
-        }
+    let dichiara = |l: &&str| l.contains("application/rss+xml") || l.contains("application/atom+xml");
+    for l in link.find_iter(&html).map(|m| m.as_str()).filter(dichiara).take(8) {
         let Some(h) = attributo.captures(l).and_then(|c| u.join(&html_escape::decode_html_entities(&c[1])).ok()) else { continue };
         if !matches!(h.scheme(), "http" | "https") {
             continue;
         }
-        if let Ok(f) = rete::scarica(&app.agente, h.as_str(), None, None) {
+        if let Ok(f) = rete::scarica(agente, h.as_str(), None, None) {
             if let Some((titolo, n)) = lettore::intestazione(&f.corpo) {
                 if n > 0 {
                     return Ok(fonte(con_nome(titolo), "feed", h.into()));

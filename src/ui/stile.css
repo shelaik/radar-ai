@@ -246,6 +246,9 @@ a { color: var(--link); }
 .piede button:disabled { opacity: .6; cursor: default; }
 .piede option, .piede optgroup { color: var(--inchiostro); background: var(--carta); }
 #versione { font-variant-numeric: tabular-nums; }
+/* Più evidente degli altri pulsanti della barra, ma senza interrompere. */
+.piede #nuova { background: var(--barra-scelta); color: var(--barra-scelta-testo); font-weight: 600; }
+.piede #nuova:hover { background: var(--barra-scelta); text-decoration: underline; }
 .tema { display: grid; gap: .2rem; }
 
 /* Contenuto */
@@ -390,6 +393,7 @@ dialog::backdrop { background: rgb(5 12 22 / .75); }
 .aggiungi .largo { flex: 1 1 20rem; }
 .aggiungi input[type="text"] { width: 100%; }
 .primario { padding: .42rem 1.1rem; border: 0; border-radius: var(--raggio); background: var(--azione); color: var(--azione-testo); font-weight: 600; }
+.primario:disabled { opacity: .6; cursor: default; }
 .primario:hover { background: var(--azione-passa); }
 .primario:disabled { opacity: .6; cursor: default; }
 .esito { flex-basis: 100%; font-size: .92rem; }
@@ -405,6 +409,12 @@ dialog::backdrop { background: rgb(5 12 22 / .75); }
 .fonti .togli:hover { color: var(--errore); }
 .errore { color: var(--errore); }
 #avviso { position: fixed; right: 1.25rem; bottom: 1.25rem; max-width: 26rem; padding: .8rem 1.1rem; background: var(--errore); color: var(--carta); border-radius: var(--raggio); }
+#novita { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 1; width: min(25rem, calc(100vw - 2.5rem)); padding: 1rem 1.15rem 1.1rem; background: var(--carta); color: var(--inchiostro); border: 1px solid var(--linea); border-top: 4px solid var(--azione); border-radius: var(--raggio); box-shadow: 0 6px 24px rgb(5 12 22 / .28); }
+#novita h2 { margin: 0 0 .35rem; font-size: 1.15rem; }
+#novita p { margin: 0 0 .9rem; }
+#novita p.errore { color: var(--errore); }
+.novita-scelte { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .9rem; }
+#avviso { z-index: 2; }
 #avviso.riuscito { background: var(--azione); color: var(--azione-testo); }
 
 @media (max-width: 1000px) {
@@ -421,6 +431,7 @@ dialog::backdrop { background: rgb(5 12 22 / .75); }
   .argomenti { padding-top: .5rem; }
   .piede { margin: 0; grid-template-columns: 1fr auto; align-items: center; }
   .piede button { width: auto; }
+  .piede #nuova { grid-column: 1 / -1; }
   .tema { grid-column: 1 / -1; grid-template-columns: auto 1fr; align-items: center; }
   .colonne { top: 0; }
   .notizia { grid-template-columns: minmax(0, 1fr) 2.2rem; }

@@ -1,6 +1,6 @@
 [package]
 name = "radar-ai"
-version = "1.4.1"
+version = "1.4.2"
 edition = "2024"
 description = "Aggregatore locale di notizie AI con tabellone delle uscite LLM"
 
@@ -12,7 +12,8 @@ path = "src/main.rs"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 feed-rs = "3"
 html-escape = "0.3"
-open = "5"
+# Apre gli indirizzi chiedendolo a Windows, senza passare da PowerShell
+open = { version = "5", features = ["shellexecute-on-windows"] }
 regex = "1"
 rusqlite = { version = "0.44", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }

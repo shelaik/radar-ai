@@ -59,29 +59,92 @@ pub fn descrizione_video(html: &str) -> Option<String> {
     (!testo.is_empty()).then(|| argomenti::primi(testo, MASSIMO).to_owned())
 }
 
+struct Tag<'a> {
+    inizio: usize,
+    fine: usize,
+    /// Vuoto per un commento.
+    nome: &'a str,
+    chiude: bool,
+    da_solo: bool,
+}
+
+/// Scorre i tag di una pagina in una sola passata. Se un commento o delle virgolette non si chiudono più lo
+/// ricorda: ricercarlo a ogni tag permetterebbe a una pagina ostile di bloccare il programma per ore.
+struct Scorri<'a> {
+    html: &'a str,
+    commenti: bool,
+    virgolette: bool,
+}
+
+impl<'a> Scorri<'a> {
+    fn prossimo(&mut self, mut da: usize) -> Option<Tag<'a>> {
+        let byte = self.html.as_bytes();
+        loop {
+            let inizio = da + self.html[da..].find('<')?;
+            if self.html[inizio..].starts_with("<!--") {
+                if self.commenti {
+                    if let Some(i) = self.html[inizio + 4..].find("-->") {
+                        return Some(Tag { inizio, fine: inizio + 4 + i + 3, nome: "", chiude: false, da_solo: false });
+                    }
+                    self.commenti = false;
+                }
+                da = inizio + 4;
+                continue;
+            }
+            let chiude = byte.get(inizio + 1) == Some(&b'/');
+            let da_nome = inizio + 1 + usize::from(chiude);
+            if !byte.get(da_nome).is_some_and(u8::is_ascii_alphabetic) {
+                da = inizio + 1;
+                continue;
+            }
+            let a_nome = da_nome + byte[da_nome..].iter().take_while(|c| c.is_ascii_alphanumeric()).count();
+            let maggiore = self.maggiore(a_nome)?;
+            let da_solo = maggiore > a_nome && byte[maggiore - 1] == b'/';
+            return Some(Tag { inizio, fine: maggiore + 1, nome: &self.html[da_nome..a_nome], chiude, da_solo });
+        }
+    }
+
+    /// Il ">" che chiude il tag, senza contare quelli fra virgolette.
+    fn maggiore(&mut self, da: usize) -> Option<usize> {
+        if self.virgolette {
+            let mut aperte = None;
+            for (i, c) in self.html.as_bytes()[da..].iter().enumerate() {
+                match (aperte, c) {
+                    (None, b'>') => return Some(da + i),
+                    (None, b'"' | b'\'') => aperte = Some(c),
+                    (Some(a), c) if a == c => aperte = None,
+                    _ => {}
+                }
+            }
+            self.virgolette = false;
+        }
+        self.html[da..].find('>').map(|i| da + i)
+    }
+}
+
 fn paragrafi(html: &str) -> Vec<Paragrafo> {
-    static TAG: LazyLock<Regex> =
-        LazyLock::new(|| Regex::new(r#"(?s)<!--.*?-->|<(/?)([a-zA-Z][a-zA-Z0-9]*)((?:[^>"']|"[^"]*"|'[^']*')*)>"#).unwrap());
+    let mut scorri = Scorri { html, commenti: true, virgolette: true };
     let mut fatti = Vec::new();
     let (mut pos, mut articolo, mut dentro_articolo, mut dentro_main) = (0, 0usize, 0usize, 0usize);
     // Zona da ignorare: nome del tag e quanti ne sono aperti, uno dentro l'altro.
     let mut salta: Option<(String, usize)> = None;
     let mut blocco: Option<String> = None;
     let (mut testo, mut nei_link, mut link) = (String::new(), 0usize, false);
-    while let Some(c) = TAG.captures_at(html, pos) {
-        let intero = c.get(0).expect("il gruppo 0 esiste sempre");
+    while let Some(tag) = scorri.prossimo(pos) {
         if blocco.is_some() && salta.is_none() {
-            let pezzo = &html[pos..intero.start()];
+            let pezzo = &html[pos..tag.inizio];
             testo.push_str(pezzo);
             if link {
                 nei_link += pezzo.trim().len();
             }
         }
-        pos = intero.end();
-        let Some(nome) = c.get(2).map(|n| n.as_str().to_lowercase()) else { continue };
-        let chiude = !c[1].is_empty();
+        pos = tag.fine;
+        if tag.nome.is_empty() {
+            continue;
+        }
+        let (nome, chiude) = (tag.nome.to_lowercase(), tag.chiude);
         if matches!(nome.as_str(), "script" | "style" | "noscript" | "template" | "svg" | "iframe" | "textarea") {
-            if !chiude && !c[3].ends_with('/') {
+            if !chiude && !tag.da_solo {
                 pos = fine_di(html, &nome, pos);
             }
             continue;
@@ -178,6 +241,28 @@ if a &lt; 2 {{}}</pre><h3>Leggi anche</h3></ARTICLE><footer><p>Note legali del s
         // Senza <article> né <main>: via ciò che precede e segue i paragrafi veri.
         let t = articolo(&format!("<h2>I nostri podcast</h2><h3>Un altro titolo</h3><div><p>{frase}</p><h2>Capitolo</h2><p>{frase}Fine.</p></div><li>Condividi</li><h2>Newsletter</h2><p>Notizie ogni giorno.</p>")).unwrap();
         assert!(t.starts_with("Questa è") && t.contains("## Capitolo") && t.ends_with("Fine."), "{t}");
+    }
+
+    /// Pagine fatte apposta per rallentare: raddoppiando la pagina il tempo raddoppia, non quadruplica.
+    /// Prima della 1.4.2 bastavano 400 KB per 12 secondi, e il programma ne accetta 16 mila.
+    #[test]
+    fn pagine_ostili() {
+        let inizio = std::time::Instant::now();
+        for pezzo in ["<!--<p>", "<!--<style></style>", "<script<!---->", "<a '<!--", "<a \"'>", "<a <!--", "<p>&lt;!--&lt;style>&lt;/style>", "<style></style <p>", "<svg><p>", "<nav><p>x", "<p '>\"", "&lt;!--"] {
+            let html = pezzo.repeat(1_000_000 / pezzo.len());
+            articolo(&html);
+            crate::lettore::in_testo(&html);
+        }
+        assert!(inizio.elapsed().as_secs() < 20, "{:?}", inizio.elapsed());
+    }
+
+    #[test]
+    fn virgolette_e_commenti_mai_chiusi() {
+        let frase = "Questa è una frase dell'articolo abbastanza lunga da contare davvero. ".repeat(6);
+        let t = articolo(&format!("<article><a title='x><p>{frase}</p><!-- mai chiuso <p>{frase}Fine.</p></article>")).unwrap();
+        assert!(t.starts_with("Questa è") && t.ends_with("Fine."), "{t}");
+        assert_eq!(crate::lettore::in_testo("a <!-- b --> c <STYLE>d</style> e <!-- f <script>g"), "a c e <!-- f g");
+        assert_eq!(crate::lettore::in_testo("a <figures>b</figures> <figure>c</figure><!---->d"), "a b d");
     }
 
     #[test]

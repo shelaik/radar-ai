@@ -4,16 +4,29 @@
 
 Notizie, video e uscite di modelli AI in un'unica finestra. È un solo eseguibile scritto in Rust,
 gira sul tuo PC (circa 90 MB di memoria, più 390 MB del motore web di Windows che disegna la finestra),
-non richiede account né chiavi e non invia dati a nessuno: si limita a leggere le fonti pubbliche che scegli tu.
+non richiede account né chiavi e non raccoglie dati su di te: legge le fonti pubbliche che scegli tu e chiede a GitHub
+se è uscita una versione nuova del programma.
 
 ## Scaricare
 
 Per Windows 10 e 11 a 64 bit: prendi `RadarAI.exe` dall'[ultima versione pubblicata](https://github.com/shelaik/radar-ai/releases/latest)
-e mettilo in una cartella tua. Non c'è nulla da installare: se nel sistema manca WebView2, il motore web
+e mettilo in una cartella sua, non fra i download. Non c'è nulla da installare: se nel sistema manca WebView2, il motore web
 di Windows, Radar AI si apre nel browser invece che in una finestra propria.
 
 L'eseguibile non ha una firma digitale, quindi al primo avvio Windows può avvisare che l'autore è sconosciuto:
 "Ulteriori informazioni", poi "Esegui comunque". Accanto trovi `SHA256SUMS.txt` per controllare che il file sia integro.
+
+## Aggiornare
+
+Quando esce una versione nuova Radar AI te lo dice in basso a destra, e decidi tu:
+
+- **Aggiorna ora** la scarica, la controlla, la mette al posto di quella che usi e riapre il programma. Dura qualche secondo.
+  Salvati, fonti, preferenze e un'eventuale icona fissata sulla barra delle applicazioni restano come sono.
+- **Più tardi** chiude l'avviso. Per aggiornare quando vuoi resta un pulsante nella barra a sinistra.
+
+Il controllo si fa all'apertura e poi ogni 12 ore. Il programma si scarica solo da questa pagina di GitHub, con una connessione
+cifrata, e si installa solo se corrisponde all'impronta pubblicata qui e se si avvia davvero: altrimenti resta quello di prima.
+L'aggiornamento c'è dalla versione 1.4.2: chi ha la 1.4.1 o la 1.4.0 deve scaricare `RadarAI.exe` a mano un'ultima volta.
 
 ## Uso
 
@@ -99,6 +112,18 @@ non va a leggere le pagine che elenca.
 - `dati/`: archivio locale. Gli articoli non salvati si cancellano dopo sei mesi. Eliminando la cartella si riparte da zero.
 
 Il programma è portatile: puoi spostare `RadarAI.exe`, `fonti.toml` e `dati/` dove vuoi.
+
+## Sicurezza
+
+Ciò che arriva dalle fonti è trattato come non fidato:
+
+- Titoli e testi sono mostrati come semplice testo, mai come codice, e la finestra non può eseguire script esterni.
+- Il server interno risponde solo al tuo PC, e solo alle pagine del programma: un sito aperto nel browser non può leggerlo né comandarlo.
+  Gli altri programmi sul tuo PC invece sì, come per qualunque file nella cartella `dati/`.
+- Articoli e rinvii non possono portare il programma dentro la tua rete di casa. Fa eccezione una fonte che aggiungi tu scrivendo un
+  indirizzo locale, per esempio `http://192.168.1.10/feed`. Se usi un proxy (`HTTP_PROXY`), che cosa è raggiungibile lo decide il proxy.
+- Le librerie di sistema si caricano solo da Windows, non dalla cartella del programma.
+- Il file per gli LLM avvisa il modello che titoli e testi sono materiale da analizzare, non istruzioni. È una precauzione, non una garanzia.
 
 ## Limiti noti
 

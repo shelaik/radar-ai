@@ -2,6 +2,7 @@
 
 use crate::archivio::{self, adesso};
 use crate::fonti::{self, Fonte};
+use crate::novita::{self, Nuova};
 use crate::uscite::{self, Uscita};
 use crate::{lettore, rete};
 use rusqlite::Connection;
@@ -22,11 +23,15 @@ pub struct App {
     pub fonti: Mutex<Vec<Fonte>>,
     pub uscite: Mutex<Arc<Vec<Uscita>>>,
     pub agente: ureq::Agent,
+    agente_locale: ureq::Agent,
     file_fonti: PathBuf,
     in_corso: AtomicBool,
     fatte: AtomicUsize,
     totali: AtomicUsize,
     pub con_finestra: AtomicBool,
+    /// La versione più recente del programma, se non è questa.
+    pub nuova: Mutex<Option<Nuova>>,
+    pub installo: AtomicBool,
     /// Porta in primo piano la finestra quando si riapre il programma.
     pub mostra: Mutex<Option<Box<dyn Fn() + Send>>>,
 }
@@ -53,11 +58,14 @@ impl App {
             fonti: Mutex::new(fonti::carica(&file_fonti)?),
             uscite: Mutex::default(),
             agente: rete::agente(),
+            agente_locale: rete::agente_locale(),
             file_fonti,
             in_corso: AtomicBool::new(false),
             fatte: AtomicUsize::new(0),
             totali: AtomicUsize::new(0),
             con_finestra: AtomicBool::new(false),
+            nuova: Mutex::default(),
+            installo: AtomicBool::new(false),
             mostra: Mutex::new(None),
         };
         {
@@ -70,6 +78,11 @@ impl App {
         }
         app.ricalcola_uscite();
         Ok(app)
+    }
+
+    /// Solo un indirizzo che l'utente ha scritto come locale può portare nella sua rete.
+    pub fn agente_per(&self, scelto_dall_utente: &str) -> &ureq::Agent {
+        if rete::sembra_pubblico(scelto_dall_utente) { &self.agente } else { &self.agente_locale }
     }
 
     pub fn avanzamento(&self) -> (bool, usize, usize) {
@@ -222,7 +235,7 @@ impl App {
 
     fn leggi_fonte(&self, f: &Fonte, stato: Option<&archivio::StatoFonte>) {
         let (etag, modificato) = stato.map_or((None, None), |s| (s.etag.as_deref(), s.modificato.as_deref()));
-        let esito = rete::scarica(&self.agente, &f.url_feed(), etag, modificato).and_then(|r| {
+        let esito = rete::scarica(self.agente_per(&f.url_feed()), &f.url_feed(), etag, modificato).and_then(|r| {
             let elementi = if r.invariato { vec![] } else { lettore::leggi(f, &r.corpo)? };
             let mut db = blocca(&self.db);
             archivio::registra(&mut db, &elementi).map_err(|e| format!("Archivio: {e}"))?;
@@ -271,6 +284,14 @@ impl App {
 
     /// Aggiorna all'avvio e poi ogni mezz'ora finché il programma è aperto.
     pub fn aggiornamento_periodico(self: Arc<Self>) {
+        let app = self.clone();
+        std::thread::spawn(move || {
+            loop {
+                // Senza rete si riprova presto; se risponde basta di rado.
+                let ore = if novita::controlla(&app).is_ok() { novita::ORE_FRA_CONTROLLI } else { 1 };
+                std::thread::sleep(Duration::from_secs(ore as u64 * 3600));
+            }
+        });
         std::thread::spawn(move || {
             loop {
                 if adesso() - self.ultimo_aggiornamento() >= MINUTI_FRA_AGGIORNAMENTI * 60 {

@@ -41,6 +41,7 @@ fn completa(fonte: &Fonte, g: Grezzo) -> Option<Elemento> {
     if titolo.is_empty() {
         return None;
     }
+    let titolo = accorcia(&titolo, 500);
     let testo = accorcia(&togli_code(&in_testo(&g.testo)), 420);
     let ora = adesso();
     let corto = fonte.e_video() && (url.contains("/shorts/") || titolo.to_lowercase().contains("#short"));
@@ -52,7 +53,7 @@ fn completa(fonte: &Fonte, g: Grezzo) -> Option<Elemento> {
         lingua: fonte.lingua.clone(),
         // Alcuni feed annunciano date future: le riporto a oggi, altrimenti restano in cima.
         data: g.data.unwrap_or(ora).min(ora),
-        immagine: g.immagine.filter(|i| i.starts_with("https://")),
+        immagine: g.immagine.filter(|i| immagine_ammessa(i)),
         url,
         titolo,
         testo,
@@ -170,14 +171,49 @@ pub fn pulisci_url(grezzo: &str) -> Option<String> {
     Some(u.into())
 }
 
+/// Le immagini le chiede la finestra: solo cifrate e solo da internet.
+pub fn immagine_ammessa(url: &str) -> bool {
+    url.starts_with("https://") && crate::rete::sembra_pubblico(url)
+}
+
+/// Toglie commenti, script, stili e figure in una sola passata. Se una chiusura manca, manca anche per
+/// i blocchi successivi: ricercarla ogni volta permetterebbe a una pagina ostile di bloccare il programma per ore.
+fn senza_blocchi(s: &str) -> String {
+    static APRE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)<!--|<(?:script|style|figure)\b").unwrap());
+    static CHIUDE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)</(?:script|style|figure)>").unwrap());
+    let mut fuori = String::with_capacity(s.len());
+    let (mut cerca, mut copia) = (0, 0);
+    let (mut commenti, mut altri) = (true, true);
+    while let Some(a) = APRE.find_at(s, cerca).filter(|_| commenti || altri) {
+        let commento = a.as_str() == "<!--";
+        let si_chiude = if commento { &mut commenti } else { &mut altri };
+        let fine = match (*si_chiude, commento) {
+            (false, _) => None,
+            (true, true) => s[a.end()..].find("-->").map(|i| a.end() + i + 3),
+            (true, false) => CHIUDE.find_at(s, a.end()).map(|m| m.end()),
+        };
+        match fine {
+            Some(f) => {
+                fuori.push_str(&s[copia..a.start()]);
+                fuori.push(' ');
+                (cerca, copia) = (f, f);
+            }
+            None => {
+                *si_chiude = false;
+                cerca = a.end();
+            }
+        }
+    }
+    fuori.push_str(&s[copia..]);
+    fuori
+}
+
 pub fn in_testo(html: &str) -> String {
-    static BLOCCHI: LazyLock<Regex> =
-        LazyLock::new(|| Regex::new(r"(?is)<!--.*?-->|<(?:script|style|figure)\b.*?</(?:script|style|figure)>").unwrap());
     static TAG: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?s)</?[a-zA-Z][^>]*>").unwrap());
     // Molti feed codificano l'HTML due volte: decodifico, tolgo i tag e decodifico ancora.
     let uno = html_escape::decode_html_entities(html);
-    let senza_blocchi = BLOCCHI.replace_all(&uno, " ");
-    let senza = TAG.replace_all(&senza_blocchi, " ");
+    let blocchi = senza_blocchi(&uno);
+    let senza = TAG.replace_all(&blocchi, " ");
     let due = html_escape::decode_html_entities(&senza);
     due.split_whitespace().collect::<Vec<_>>().join(" ")
 }

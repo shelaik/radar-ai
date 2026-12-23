@@ -10,7 +10,7 @@ const GRUPPI = [
 
 const predefinite = {
   vista: "notizie", argomento: "", lingua: "", tipo: "", giorni: 7, giorniVideo: 30, linguaVideo: "",
-  pesi: "", minori: false, lab: "", tema: "auto", testi: true,
+  pesi: "", minori: false, lab: "", tema: "auto", testi: true, rimandata: "", usata: "",
 };
 let scelte = { ...predefinite };
 try { scelte = { ...predefinite, ...JSON.parse(localStorage.getItem("scelte") || "{}") }; } catch { /* scelte illeggibili: uso le predefinite */ }
@@ -674,6 +674,7 @@ async function controlla() {
     const s = statoAttuale = await api("/api/stato");
     argomenti = s.argomenti;
     $("versione").textContent = `Versione ${s.versione}`;
+    mostraNuova(s);
     $("aggiorna").disabled = s.in_corso;
     $("aggiornato").textContent = s.in_corso ? `Leggo le fonti: ${s.fatte} di ${s.totali}` : s.ultimo ? `Aggiornato ${quando(s.ultimo)}` : "";
     const cambiato = s.ultimo !== ultimo || (eraInCorso && !s.in_corso);
@@ -687,11 +688,65 @@ async function controlla() {
     }
     if (s.in_corso) attesa = 700;
   } catch {
-    $("aggiornato").textContent = "Il programma non risponde. Chiudilo e riaprilo.";
+    if (!installo) $("aggiornato").textContent = "Il programma non risponde. Chiudilo e riaprilo.";
   }
   timer = setTimeout(controlla, attesa);
 }
 $("aggiorna").addEventListener("click", prova(async () => { await api("/api/aggiorna", {}); await controlla(); }));
+
+/* ---------- nuove versioni del programma ---------- */
+
+let nuova = null;
+let installo = false;
+
+// L'avviso compare da solo una volta per versione; il pulsante nella barra resta sempre.
+function mostraNuova(s) {
+  if (installo) return;
+  if (scelte.usata && scelte.usata !== s.versione) avvisa(`Radar AI è aggiornato alla versione ${s.versione}`, true);
+  if (scelte.usata !== s.versione) { scelte.usata = s.versione; ricorda(); }
+  const cambiata = s.nuova?.versione !== nuova?.versione;
+  nuova = s.nuova;
+  $("nuova").hidden = !nuova;
+  if (!nuova) { $("novita").hidden = true; return; }
+  $("nuova").textContent = `Passa alla ${nuova.versione}`;
+  if (!cambiata) return;
+  $("novita-titolo").textContent = `È uscita la versione ${nuova.versione}`;
+  testoNuova();
+  $("novita-ora").hidden = !nuova.installabile;
+  $("novita-pagina").href = nuova.pagina;
+  $("novita-pagina").textContent = nuova.installabile ? "Che cosa cambia" : "Scaricala da GitHub";
+  $("novita").hidden = scelte.rimandata === nuova.versione;
+}
+function testoNuova() {
+  $("novita-testo").classList.remove("errore");
+  $("novita-testo").textContent = nuova.installabile
+    ? `Stai usando la ${statoAttuale.versione}. L'aggiornamento dura qualche secondo, poi Radar AI si riapre da solo. Salvati e fonti restano come sono.`
+    : `Stai usando la ${statoAttuale.versione}.`;
+}
+$("nuova").addEventListener("click", () => { testoNuova(); $("novita").hidden = false; (nuova.installabile ? $("novita-ora") : $("novita-pagina")).focus(); });
+$("novita-dopo").addEventListener("click", () => { scelte.rimandata = nuova.versione; ricorda(); $("novita").hidden = true; $("nuova").focus(); });
+$("novita-ora").addEventListener("click", async () => {
+  const [ora, dopo, testo] = [$("novita-ora"), $("novita-dopo"), $("novita-testo")];
+  const prima = statoAttuale.versione;
+  installo = ora.disabled = dopo.disabled = true;
+  testo.classList.remove("errore");
+  testo.textContent = "Scarico e controllo la versione nuova…";
+  try {
+    await api("/api/programma/aggiorna", {});
+    testo.textContent = "Fatto: Radar AI si riapre.";
+    // Nella finestra il programma si chiude qui; nel browser la pagina aspetta la versione nuova.
+    for (let i = 0; i < 60; i++) {
+      await new Promise((r) => setTimeout(r, 1000));
+      const s = await fetch("/api/stato", { signal: AbortSignal.timeout(3000) }).then((r) => r.json()).catch(() => null);
+      if (s && s.versione !== prima) return location.reload();
+    }
+    throw new Error("Radar AI non si è riaperto: aprilo tu.");
+  } catch (e) {
+    testo.classList.add("errore");
+    testo.textContent = e.message;
+    installo = ora.disabled = dopo.disabled = false;
+  }
+});
 
 const scuro = matchMedia("(prefers-color-scheme: dark)");
 function applicaTema() {

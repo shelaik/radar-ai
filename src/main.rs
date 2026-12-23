@@ -6,6 +6,7 @@ mod archivio;
 mod argomenti;
 mod fonti;
 mod lettore;
+mod novita;
 mod pagina;
 mod parlato;
 mod rete;
@@ -31,6 +32,8 @@ const AIUTO: &str = concat!(
 );
 
 fn main() {
+    solo_dll_di_windows();
+    novita::rispondi_alla_prova();
     let mut argomenti = std::env::args().skip(1).peekable();
     let (mut solo_server, mut porta, mut cartella, mut verifica) = (false, PORTA, None, None);
     while let Some(a) = argomenti.next() {
@@ -63,12 +66,22 @@ fn esegui(solo_server: bool, porta: u16, cartella: PathBuf, verifica: Option<Pat
         return std::fs::write(file, server::riepilogo(&app)).map_err(|e| e.to_string());
     }
     // Se il programma è già aperto, porto davanti la sua finestra invece di aprirne un'altra.
-    if !solo_server && gia_aperto(porta) {
+    let ereditata = novita::dopo_aggiornamento();
+    if !solo_server && ereditata.is_none() && gia_aperto(porta) {
         return Ok(());
     }
-    let (http, porta) = (porta..porta.saturating_add(20))
-        .find_map(|p| tiny_http::Server::http(("127.0.0.1", p)).ok().map(|s| (s, p)))
+    let apri = |p: u16| tiny_http::Server::http(("127.0.0.1", p)).ok().map(|s| (s, p));
+    let (http, porta) = ereditata
+        .and_then(|p| {
+            // La versione precedente si sta chiudendo: aspetto che lasci la sua porta.
+            (0..150).find_map(|_| apri(p).or_else(|| {
+                std::thread::sleep(std::time::Duration::from_millis(100));
+                None
+            }))
+        })
+        .or_else(|| (porta..porta.saturating_add(20)).find_map(apri))
         .ok_or("Nessuna porta locale libera")?;
+    novita::riordina();
     let app = Arc::new(App::nuova(&cartella)?);
     server::avvia(app.clone(), http, porta);
     app.clone().aggiornamento_periodico();
@@ -83,7 +96,7 @@ fn esegui(solo_server: bool, porta: u16, cartella: PathBuf, verifica: Option<Pat
         // Senza WebView2 il programma resta utilizzabile dal browser.
         eprintln!("Finestra non disponibile ({e}), apro il browser");
         app.con_finestra.store(false, SeqCst);
-        open::that(&indirizzo).map_err(|e| format!("Apri {indirizzo} nel browser ({e})"))?;
+        open::that_detached(&indirizzo).map_err(|e| format!("Apri {indirizzo} nel browser ({e})"))?;
         loop {
             std::thread::park();
         }
@@ -184,6 +197,20 @@ fn icona() -> Option<tao::window::Icon> {
         }
     }
     tao::window::Icon::from_rgba(px, L, L).ok()
+}
+
+/// Anche le DLL chieste mentre il programma gira si cercano solo fra quelle di Windows, mai nella sua cartella.
+fn solo_dll_di_windows() {
+    #[cfg(windows)]
+    {
+        #[link(name = "kernel32")]
+        unsafe extern "system" {
+            fn SetDefaultDllDirectories(quali: u32) -> i32;
+        }
+        const LOAD_LIBRARY_SEARCH_SYSTEM32: u32 = 0x800;
+        // SAFETY: nessun puntatore; riguarda solo questo processo.
+        unsafe { SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32) };
+    }
 }
 
 /// Il programma non ha una console: gli errori di avvio vanno mostrati in una finestra.

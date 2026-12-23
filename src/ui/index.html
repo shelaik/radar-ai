@@ -13,8 +13,9 @@
   <nav class="viste" id="viste" aria-label="Sezioni"></nav>
   <nav class="argomenti" id="argomenti" aria-label="Argomenti"></nav>
   <div class="piede">
+    <button type="button" id="nuova" hidden></button>
     <p id="aggiornato" role="status"></p>
-    <button type="button" id="aggiorna">Aggiorna ora</button>
+    <button type="button" id="aggiorna">Aggiorna le notizie</button>
     <label class="tema">Tema
       <select id="tema">
         <option value="auto">Come Windows</option>
@@ -57,6 +58,15 @@
   <p id="tr-esito" role="alert"></p>
   <button type="button" id="tr-togli" class="semplice">Togli la trascrizione</button>
 </dialog>
+<section id="novita" aria-labelledby="novita-titolo" hidden>
+  <h2 id="novita-titolo"></h2>
+  <p id="novita-testo" role="status"></p>
+  <div class="novita-scelte">
+    <button type="button" id="novita-ora" class="primario">Aggiorna ora</button>
+    <button type="button" id="novita-dopo" class="semplice">Più tardi</button>
+    <a id="novita-pagina" target="_blank" rel="noopener">Che cosa cambia</a>
+  </div>
+</section>
 <p id="avviso" role="alert" hidden></p>
 <script src="/programma.js"></script>
 </body>
