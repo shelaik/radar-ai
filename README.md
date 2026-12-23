@@ -123,3 +123,14 @@ Serve Rust con gli strumenti C++ di Visual Studio. Il risultato è `target/relea
 
 Opzioni: `--server [porta]` senza finestra, da aprire nel browser; `--cartella DIR` per tenere altrove
 fonti e archivio; `--verifica FILE` aggiorna una volta e scrive un riepilogo.
+
+## Licenze di terze parti
+
+Radar AI usa librerie di altri autori, tutte con licenze permissive: per lo più MIT o Apache 2.0, poi Unicode, BSD
+e pochi altri casi. L'eseguibile comprende anche la libreria standard di Rust, SQLite (di pubblico dominio)
+e il caricatore WebView2 di Microsoft.
+
+L'elenco completo con i testi è in `LICENZE-TERZE-PARTI.txt`, accanto a `RadarAI.exe` in ogni
+[versione pubblicata](https://github.com/shelaik/radar-ai/releases/latest): se passi il programma ad altri, passa anche quello.
+Lo scrive `licenze.ps1`, che si ferma se di una libreria manca il testo. Qui non ci sono copie delle librerie: l'elenco
+è in `Cargo.toml` e `Cargo.lock`, e si scaricano compilando. In `risorse/licenze` ci sono i testi che non si trovano nei loro pacchetti.
