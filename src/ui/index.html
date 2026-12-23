@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar AI</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/stile.css">
+</head>
+<body>
+<aside class="barra">
+  <p class="marchio">Radar AI</p>
+  <nav class="viste" id="viste" aria-label="Sezioni"></nav>
+  <nav class="argomenti" id="argomenti" aria-label="Argomenti"></nav>
+  <div class="piede">
+    <p id="aggiornato" role="status"></p>
+    <button type="button" id="aggiorna">Aggiorna ora</button>
+    <label class="tema">Tema
+      <select id="tema">
+        <option value="auto">Come Windows</option>
+        <optgroup label="Chiari">
+          <option value="chiaro">Stazione di giorno</option>
+          <option value="metropolitana">Metropolitana</option>
+          <option value="quotidiano">Quotidiano</option>
+          <option value="contrasto">Alto contrasto</option>
+        </optgroup>
+        <optgroup label="Scuri">
+          <option value="scuro">Stazione di notte</option>
+          <option value="tabellone">Tabellone</option>
+          <option value="circuito">Circuito</option>
+        </optgroup>
+      </select>
+    </label>
+    <p id="versione"></p>
+  </div>
+</aside>
+<main id="vista" tabindex="-1"></main>
+<dialog id="lettore" aria-labelledby="lettore-titolo">
+  <div class="lettore-testa">
+    <h2 id="lettore-titolo"></h2>
+    <button type="button" id="lettore-chiudi">Chiudi</button>
+  </div>
+  <div class="schermo" id="lettore-schermo"></div>
+  <p class="lettore-piede"><span id="lettore-canale"></span> <a id="lettore-link" target="_blank" rel="noopener">Guarda su YouTube</a></p>
+</dialog>
+<dialog id="trascrizione" aria-labelledby="tr-titolo">
+  <div class="lettore-testa">
+    <h2 id="tr-titolo"></h2>
+    <button type="button" id="tr-chiudi">Chiudi</button>
+  </div>
+  <ol>
+    <li><a id="tr-link" target="_blank" rel="noopener">Apri il video su YouTube</a>, premi "altro" sotto il titolo e poi "Mostra trascrizione".</li>
+    <li>Quando compare il testo, copia tutta la pagina con Ctrl+A e Ctrl+C.</li>
+    <li>Torna qui e incolla con Ctrl+V. Il resto della pagina viene scartato.</li>
+  </ol>
+  <textarea id="tr-testo" rows="3" placeholder="Incolla qui" aria-label="Pagina copiata da YouTube" spellcheck="false"></textarea>
+  <p id="tr-esito" role="alert"></p>
+  <button type="button" id="tr-togli" class="semplice">Togli la trascrizione</button>
+</dialog>
+<p id="avviso" role="alert" hidden></p>
+<script src="/programma.js"></script>
+</body>
+</html>

@@ -1,0 +1,567 @@
+# FONTI DI RADAR AI
+#
+# Puoi aggiungere, togliere o spegnere le fonti dalla pagina "Fonti" del programma
+# oppure modificando questo file (poi riavvia il programma).
+#
+#   nome       come appare nel programma
+#   tipo       "feed" (RSS/Atom), "youtube", "anthropic" (pagina news), "paper" (Hugging Face)
+#   indirizzo  URL del feed, oppure ID del canale YouTube (inizia con UC)
+#   lingua     "it" o "en"
+#   gruppo     "laboratori", "testate", "analisi", "ricerca", "italia", "video"
+#   filtro     true = tieni solo i contenuti che parlano di AI (per fonti generaliste)
+#   argomento  facoltativo: argomento suggerito quando il titolo non basta
+#   attiva     false = fonte spenta
+
+# ---------- Laboratori: annunci ufficiali ----------
+[[fonte]]
+nome = "OpenAI"
+tipo = "feed"
+indirizzo = "https://openai.com/news/rss.xml"
+lingua = "en"
+gruppo = "laboratori"
+
+[[fonte]]
+nome = "Anthropic"
+tipo = "anthropic"
+indirizzo = "https://www.anthropic.com/news"
+lingua = "en"
+gruppo = "laboratori"
+
+[[fonte]]
+nome = "Google DeepMind"
+tipo = "feed"
+indirizzo = "https://deepmind.google/blog/rss.xml"
+lingua = "en"
+gruppo = "laboratori"
+
+[[fonte]]
+nome = "Google AI"
+tipo = "feed"
+indirizzo = "https://blog.google/technology/ai/rss/"
+lingua = "en"
+gruppo = "laboratori"
+
+[[fonte]]
+nome = "Mistral"
+tipo = "feed"
+indirizzo = "https://mistral.ai/rss.xml"
+lingua = "en"
+gruppo = "laboratori"
+
+[[fonte]]
+nome = "Meta Engineering"
+tipo = "feed"
+indirizzo = "https://engineering.fb.com/category/ai-research/feed/"
+lingua = "en"
+gruppo = "laboratori"
+
+[[fonte]]
+nome = "NVIDIA"
+tipo = "feed"
+indirizzo = "https://blogs.nvidia.com/feed/"
+lingua = "en"
+gruppo = "laboratori"
+filtro = true
+
+[[fonte]]
+nome = "NVIDIA Developer"
+tipo = "feed"
+indirizzo = "https://developer.nvidia.com/blog/feed"
+lingua = "en"
+gruppo = "laboratori"
+filtro = true
+
+[[fonte]]
+nome = "Hugging Face"
+tipo = "feed"
+indirizzo = "https://huggingface.co/blog/feed.xml"
+lingua = "en"
+gruppo = "laboratori"
+argomento = "locale"
+
+[[fonte]]
+nome = "Ai2"
+tipo = "feed"
+indirizzo = "https://allenai.org/rss.xml"
+lingua = "en"
+gruppo = "laboratori"
+
+[[fonte]]
+nome = "AWS Machine Learning"
+tipo = "feed"
+indirizzo = "https://aws.amazon.com/blogs/machine-learning/feed/"
+lingua = "en"
+gruppo = "laboratori"
+argomento = "sviluppo"
+attiva = false
+
+# ---------- Ricerca ----------
+[[fonte]]
+nome = "Paper del giorno"
+tipo = "paper"
+indirizzo = "https://huggingface.co/api/daily_papers?limit=100"
+lingua = "en"
+gruppo = "ricerca"
+argomento = "ricerca"
+
+[[fonte]]
+nome = "Google Research"
+tipo = "feed"
+indirizzo = "https://research.google/blog/rss/"
+lingua = "en"
+gruppo = "ricerca"
+argomento = "ricerca"
+
+[[fonte]]
+nome = "Microsoft Research"
+tipo = "feed"
+indirizzo = "https://www.microsoft.com/en-us/research/feed/"
+lingua = "en"
+gruppo = "ricerca"
+argomento = "ricerca"
+filtro = true
+
+[[fonte]]
+nome = "Apple Machine Learning"
+tipo = "feed"
+indirizzo = "https://machinelearning.apple.com/rss.xml"
+lingua = "en"
+gruppo = "ricerca"
+argomento = "ricerca"
+
+[[fonte]]
+nome = "Berkeley AI Research"
+tipo = "feed"
+indirizzo = "https://bair.berkeley.edu/blog/feed.xml"
+lingua = "en"
+gruppo = "ricerca"
+argomento = "ricerca"
+
+[[fonte]]
+nome = "MIT News"
+tipo = "feed"
+indirizzo = "https://news.mit.edu/rss/topic/artificial-intelligence2"
+lingua = "en"
+gruppo = "ricerca"
+argomento = "ricerca"
+
+# ---------- Testate internazionali ----------
+[[fonte]]
+nome = "MIT Technology Review"
+tipo = "feed"
+indirizzo = "https://www.technologyreview.com/topic/artificial-intelligence/feed"
+lingua = "en"
+gruppo = "testate"
+
+[[fonte]]
+nome = "The Verge"
+tipo = "feed"
+indirizzo = "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"
+lingua = "en"
+gruppo = "testate"
+
+[[fonte]]
+nome = "TechCrunch"
+tipo = "feed"
+indirizzo = "https://techcrunch.com/category/artificial-intelligence/feed/"
+lingua = "en"
+gruppo = "testate"
+
+[[fonte]]
+nome = "Ars Technica"
+tipo = "feed"
+indirizzo = "https://arstechnica.com/ai/feed/"
+lingua = "en"
+gruppo = "testate"
+
+[[fonte]]
+nome = "Wired"
+tipo = "feed"
+indirizzo = "https://www.wired.com/feed/tag/ai/latest/rss"
+lingua = "en"
+gruppo = "testate"
+
+[[fonte]]
+nome = "The Decoder"
+tipo = "feed"
+indirizzo = "https://the-decoder.com/feed/"
+lingua = "en"
+gruppo = "testate"
+
+[[fonte]]
+nome = "BBC"
+tipo = "feed"
+indirizzo = "https://feeds.bbci.co.uk/news/technology/rss.xml"
+lingua = "en"
+gruppo = "testate"
+filtro = true
+
+[[fonte]]
+nome = "IEEE Spectrum"
+tipo = "feed"
+indirizzo = "https://spectrum.ieee.org/feeds/topic/artificial-intelligence.rss"
+lingua = "en"
+gruppo = "testate"
+
+# ---------- Analisi e newsletter ----------
+[[fonte]]
+nome = "Simon Willison"
+tipo = "feed"
+indirizzo = "https://simonwillison.net/atom/everything/"
+lingua = "en"
+gruppo = "analisi"
+filtro = true
+
+[[fonte]]
+nome = "Import AI (Jack Clark)"
+tipo = "feed"
+indirizzo = "https://importai.substack.com/feed"
+lingua = "en"
+gruppo = "analisi"
+
+[[fonte]]
+nome = "Interconnects (Nathan Lambert)"
+tipo = "feed"
+indirizzo = "https://www.interconnects.ai/feed"
+lingua = "en"
+gruppo = "analisi"
+
+[[fonte]]
+nome = "Latent Space"
+tipo = "feed"
+indirizzo = "https://www.latent.space/feed"
+lingua = "en"
+gruppo = "analisi"
+
+[[fonte]]
+nome = "Ahead of AI (Sebastian Raschka)"
+tipo = "feed"
+indirizzo = "https://magazine.sebastianraschka.com/feed"
+lingua = "en"
+gruppo = "analisi"
+
+[[fonte]]
+nome = "Last Week in AI"
+tipo = "feed"
+indirizzo = "https://lastweekin.ai/feed"
+lingua = "en"
+gruppo = "analisi"
+
+[[fonte]]
+nome = "Lil'Log (Lilian Weng)"
+tipo = "feed"
+indirizzo = "https://lilianweng.github.io/index.xml"
+lingua = "en"
+gruppo = "analisi"
+argomento = "ricerca"
+
+[[fonte]]
+nome = "EU AI Act"
+tipo = "feed"
+indirizzo = "https://artificialintelligenceact.eu/feed/"
+lingua = "en"
+gruppo = "analisi"
+argomento = "regole"
+
+# ---------- Italia ----------
+[[fonte]]
+nome = "AI4Business"
+tipo = "feed"
+indirizzo = "https://www.ai4business.it/feed/"
+lingua = "it"
+gruppo = "italia"
+
+[[fonte]]
+nome = "Agenda Digitale"
+tipo = "feed"
+indirizzo = "https://www.agendadigitale.eu/feed/"
+lingua = "it"
+gruppo = "italia"
+filtro = true
+
+[[fonte]]
+nome = "ANSA Tecnologia"
+tipo = "feed"
+indirizzo = "https://www.ansa.it/canale_tecnologia/notizie/tecnologia_rss.xml"
+lingua = "it"
+gruppo = "italia"
+filtro = true
+
+[[fonte]]
+nome = "Il Sole 24 Ore"
+tipo = "feed"
+indirizzo = "https://www.ilsole24ore.com/rss/tecnologia.xml"
+lingua = "it"
+gruppo = "italia"
+filtro = true
+
+[[fonte]]
+nome = "Il Post"
+tipo = "feed"
+indirizzo = "https://www.ilpost.it/tecnologia/feed/"
+lingua = "it"
+gruppo = "italia"
+filtro = true
+
+[[fonte]]
+nome = "Punto Informatico"
+tipo = "feed"
+indirizzo = "https://www.punto-informatico.it/feed/"
+lingua = "it"
+gruppo = "italia"
+filtro = true
+
+[[fonte]]
+nome = "DDay"
+tipo = "feed"
+indirizzo = "https://www.dday.it/rss"
+lingua = "it"
+gruppo = "italia"
+filtro = true
+
+[[fonte]]
+nome = "HDblog"
+tipo = "feed"
+indirizzo = "https://www.hdblog.it/feed/"
+lingua = "it"
+gruppo = "italia"
+filtro = true
+
+[[fonte]]
+nome = "Guerre di Rete"
+tipo = "feed"
+indirizzo = "https://www.guerredirete.it/feed/"
+lingua = "it"
+gruppo = "italia"
+filtro = true
+
+[[fonte]]
+nome = "Valigia Blu"
+tipo = "feed"
+indirizzo = "https://www.valigiablu.it/feed/"
+lingua = "it"
+gruppo = "italia"
+filtro = true
+
+# ---------- YouTube: canali italiani ----------
+[[fonte]]
+nome = "Enkk"
+tipo = "youtube"
+indirizzo = "UCvGwatHyCegYsG_y09qH1zw"
+lingua = "it"
+gruppo = "video"
+
+[[fonte]]
+nome = "Datapizza"
+tipo = "youtube"
+indirizzo = "UCKssZEARhK7TT_5DEZmtMpw"
+lingua = "it"
+gruppo = "video"
+
+[[fonte]]
+nome = "Piero Savastano"
+tipo = "youtube"
+indirizzo = "UCD-HLhRV_4Z3sYGkgqAnIJw"
+lingua = "it"
+gruppo = "video"
+
+[[fonte]]
+nome = "Raffaele Gaito"
+tipo = "youtube"
+indirizzo = "UCrebGs3b-Z7JLKQM2YOpUKA"
+lingua = "it"
+gruppo = "video"
+
+[[fonte]]
+nome = "Simone Rizzo"
+tipo = "youtube"
+indirizzo = "UCbMlkb79E12CwveGAtdFj-A"
+lingua = "it"
+gruppo = "video"
+
+[[fonte]]
+nome = "Salvatore Sanfilippo (antirez)"
+tipo = "youtube"
+indirizzo = "UCDDG9vOcmgwlslJJpCWjqOg"
+lingua = "it"
+gruppo = "video"
+
+[[fonte]]
+nome = "Ciao Internet (Matteo Flora)"
+tipo = "youtube"
+indirizzo = "UCm5H2LH2ISgpX-X5-SP4Vrg"
+lingua = "it"
+gruppo = "video"
+filtro = true
+
+# ---------- YouTube: canali internazionali ----------
+[[fonte]]
+nome = "OpenAI (video)"
+tipo = "youtube"
+indirizzo = "UCXZCJLdBC09xxGZ6gcdrc6A"
+lingua = "en"
+gruppo = "video"
+
+[[fonte]]
+nome = "Anthropic (video)"
+tipo = "youtube"
+indirizzo = "UCrDwWp7EBBv4NwvScIpBDOA"
+lingua = "en"
+gruppo = "video"
+
+[[fonte]]
+nome = "Claude"
+tipo = "youtube"
+indirizzo = "UCV03SRZXJEz-hchIAogeJOg"
+lingua = "en"
+gruppo = "video"
+
+[[fonte]]
+nome = "Google DeepMind (video)"
+tipo = "youtube"
+indirizzo = "UCP7jMXSY2xbc3KCAE0MHQ-A"
+lingua = "en"
+gruppo = "video"
+
+[[fonte]]
+nome = "Hugging Face (video)"
+tipo = "youtube"
+indirizzo = "UCHlNU7kIZhRgSbhHvFoy72w"
+lingua = "en"
+gruppo = "video"
+
+[[fonte]]
+nome = "NVIDIA (video)"
+tipo = "youtube"
+indirizzo = "UCHuiy8bXnmK5nisYHUd1J5g"
+lingua = "en"
+gruppo = "video"
+filtro = true
+
+[[fonte]]
+nome = "AI Explained"
+tipo = "youtube"
+indirizzo = "UCNJ1Ymd5yFuUPtn21xtRbbw"
+lingua = "en"
+gruppo = "video"
+
+[[fonte]]
+nome = "Two Minute Papers"
+tipo = "youtube"
+indirizzo = "UCbfYPyITQ-7l4upoX8nvctg"
+lingua = "en"
+gruppo = "video"
+argomento = "ricerca"
+
+[[fonte]]
+nome = "Yannic Kilcher"
+tipo = "youtube"
+indirizzo = "UCZHmQk67mSJgfCCTn7xBfew"
+lingua = "en"
+gruppo = "video"
+argomento = "ricerca"
+
+[[fonte]]
+nome = "bycloud"
+tipo = "youtube"
+indirizzo = "UCgfe2ooZD3VJPB6aJAnuQng"
+lingua = "en"
+gruppo = "video"
+argomento = "ricerca"
+
+[[fonte]]
+nome = "Machine Learning Street Talk"
+tipo = "youtube"
+indirizzo = "UCMLtBahI5DMrt0NPvDSoIRQ"
+lingua = "en"
+gruppo = "video"
+
+[[fonte]]
+nome = "Latent Space (video)"
+tipo = "youtube"
+indirizzo = "UCxBcwypKK-W3GHd_RZ9FZrQ"
+lingua = "en"
+gruppo = "video"
+
+[[fonte]]
+nome = "AI Engineer"
+tipo = "youtube"
+indirizzo = "UCLKPca3kwwd-B59HNr-_lvA"
+lingua = "en"
+gruppo = "video"
+argomento = "sviluppo"
+
+[[fonte]]
+nome = "Sam Witteveen"
+tipo = "youtube"
+indirizzo = "UC55ODQSvARtgSyc8ThfiepQ"
+lingua = "en"
+gruppo = "video"
+
+[[fonte]]
+nome = "Matthew Berman"
+tipo = "youtube"
+indirizzo = "UCawZsQWqfGSbCI5yjkdVkTA"
+lingua = "en"
+gruppo = "video"
+
+[[fonte]]
+nome = "Matt Wolfe"
+tipo = "youtube"
+indirizzo = "UChpleBmo18P08aKCIgti38g"
+lingua = "en"
+gruppo = "video"
+
+[[fonte]]
+nome = "No Priors"
+tipo = "youtube"
+indirizzo = "UCSI7h9hydQ40K5MJHnCrQvw"
+lingua = "en"
+gruppo = "video"
+
+[[fonte]]
+nome = "Dwarkesh Patel"
+tipo = "youtube"
+indirizzo = "UCXl4i9dYBrFOabk0xGmbkRA"
+lingua = "en"
+gruppo = "video"
+filtro = true
+
+[[fonte]]
+nome = "Lex Fridman"
+tipo = "youtube"
+indirizzo = "UCSHZKyawb77ixDdsGog4iWA"
+lingua = "en"
+gruppo = "video"
+filtro = true
+
+[[fonte]]
+nome = "3Blue1Brown"
+tipo = "youtube"
+indirizzo = "UCYO_jab_esuFRV4b17AJtAw"
+lingua = "en"
+gruppo = "video"
+filtro = true
+
+[[fonte]]
+nome = "StatQuest"
+tipo = "youtube"
+indirizzo = "UCtYLUTtgS3k1Fg4y5tAhLbw"
+lingua = "en"
+gruppo = "video"
+
+[[fonte]]
+nome = "Computerphile"
+tipo = "youtube"
+indirizzo = "UC9-y-6csu5WGm29I7JiwpnA"
+lingua = "en"
+gruppo = "video"
+filtro = true
+
+[[fonte]]
+nome = "Stanford Online"
+tipo = "youtube"
+indirizzo = "UCBa5G_ESCn8Yd4vw5U-gIcg"
+lingua = "en"
+gruppo = "video"
+filtro = true
