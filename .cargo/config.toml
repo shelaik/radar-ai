@@ -1,0 +1,4 @@
+# Il runtime C++ di Microsoft va dentro l'eseguibile: altrimenti serve il Visual C++ Redistributable,
+# che su un Windows appena installato può mancare, e il programma non si avvia.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-Ctarget-feature=+crt-static"]

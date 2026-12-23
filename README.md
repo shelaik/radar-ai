@@ -9,7 +9,8 @@ non richiede account né chiavi e non invia dati a nessuno: si limita a leggere 
 ## Scaricare
 
 Per Windows 10 e 11 a 64 bit: prendi `RadarAI.exe` dall'[ultima versione pubblicata](https://github.com/shelaik/radar-ai/releases/latest)
-e mettilo in una cartella tua. Non c'è nulla da installare.
+e mettilo in una cartella tua. Non c'è nulla da installare: se nel sistema manca WebView2, il motore web
+di Windows, Radar AI si apre nel browser invece che in una finestra propria.
 
 L'eseguibile non ha una firma digitale, quindi al primo avvio Windows può avvisare che l'autore è sconosciuto:
 "Ulteriori informazioni", poi "Esegui comunque". Accanto trovi `SHA256SUMS.txt` per controllare che il file sia integro.
@@ -119,7 +120,8 @@ cargo build --release
 Serve Rust con gli strumenti C++ di Visual Studio. Il risultato è `target/release/RadarAI.exe`.
 
 `compila-release.ps1` fa le prove, compila senza lasciare nell'eseguibile i percorsi del tuo PC e mette nella cartella
-`pubblicazione` i file da distribuire: eseguibile, licenze delle librerie e impronte SHA256.
+`pubblicazione` i file da distribuire: eseguibile, licenze delle librerie e impronte SHA256. Poi aggiorna `RadarAI.exe` nella
+cartella del progetto, sempre nello stesso posto: se lo fissi sulla barra delle applicazioni, l'icona apre sempre l'ultima versione.
 
 Opzioni: `--server [porta]` senza finestra, da aprire nel browser; `--cartella DIR` per tenere altrove
 fonti e archivio; `--verifica FILE` aggiorna una volta e scrive un riepilogo.
@@ -127,8 +129,8 @@ fonti e archivio; `--verifica FILE` aggiorna una volta e scrive un riepilogo.
 ## Licenze di terze parti
 
 Radar AI usa librerie di altri autori, tutte con licenze permissive: per lo più MIT o Apache 2.0, poi Unicode, BSD
-e pochi altri casi. L'eseguibile comprende anche la libreria standard di Rust, SQLite (di pubblico dominio)
-e il caricatore WebView2 di Microsoft.
+e pochi altri casi. L'eseguibile comprende anche la libreria standard di Rust, SQLite (di pubblico dominio),
+il runtime C/C++ e il caricatore WebView2 di Microsoft.
 
 L'elenco completo con i testi è in `LICENZE-TERZE-PARTI.txt`, accanto a `RadarAI.exe` in ogni
 [versione pubblicata](https://github.com/shelaik/radar-ai/releases/latest): se passi il programma ad altri, passa anche quello.

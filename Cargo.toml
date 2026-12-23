@@ -1,6 +1,6 @@
 [package]
 name = "radar-ai"
-version = "1.4.0"
+version = "1.4.1"
 edition = "2024"
 description = "Aggregatore locale di notizie AI con tabellone delle uscite LLM"
 

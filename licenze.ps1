@@ -70,7 +70,8 @@ $licenze = @"
 Radar AI contiene codice di altri: $quante librerie, la libreria standard di Rust
 e il caricatore WebView2 di Microsoft. Ognuno ha la propria licenza, riportata qui
 sotto. Dove le licenze sono unite da OR se ne può scegliere una.
-Comprende anche SQLite, che è di pubblico dominio (https://sqlite.org/copyright.html).
+Comprende anche SQLite, di pubblico dominio (https://sqlite.org/copyright.html),
+e il runtime C/C++ di Microsoft, incluso secondo la licenza di Visual Studio.
 
 "@.Replace("`r`n", "`n")
 foreach ($t in $testi.Keys) { $licenze += "`n$riga`n" + ($testi[$t] -join "`n") + "`n$riga`n`n$t`n" }
